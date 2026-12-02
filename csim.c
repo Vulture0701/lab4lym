@@ -58,8 +58,71 @@ static void usage(const char *prog)
  */
 static void access_cache(uint64_t addr)
 {
-    (void)addr;
-    (void)tick;
+    int set;
+    uint64_t tag;
+    int i;
+    int hit = -1;
+    int empty = -1;
+    int victim;
+
+    
+    if (s == 0) {
+        set = 0;
+    } else {
+        set = (int)((addr >> b) & ((((uint64_t)1) << s) - 1));
+    }
+
+    /* 取 tag。s + b == 64 时 tag 为空，不能 shift 64 位。 */
+    if (s + b == 64) {
+        tag = 0;
+    } else {
+        tag = addr >> (s + b);
+    }
+
+    line_t *group = &cache[(size_t)set * E];
+
+    
+    for (i = 0; i < E; i++) {
+        if (group[i].valid) {
+            if ((uint64_t)group[i].tag == tag) {
+                hit = i;
+                break;
+            }
+        } else if (empty == -1) {
+            empty = i;
+        }
+    }
+
+    if (hit != -1) {
+        hits++;
+        group[hit].last_used = ++tick;
+        if (verbose)
+            printf(" hit");
+    } else {
+        misses++;
+
+        if (empty != -1) {
+            
+            group[empty].valid = 1;
+            group[empty].tag = tag;
+            group[empty].last_used = ++tick;
+            if (verbose)
+                printf(" miss");
+        } else {
+            
+            victim = 0;
+            for (i = 1; i < E; i++) {
+                if (group[i].last_used < group[victim].last_used)
+                    victim = i;
+            }
+
+            evictions++;
+            group[victim].tag = tag;
+            group[victim].last_used = ++tick;
+            if (verbose)
+                printf(" miss eviction");
+        }
+    }
 }
 
 /* replay - run every data access in the trace through the cache */
