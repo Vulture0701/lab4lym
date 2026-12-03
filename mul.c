@@ -22,6 +22,50 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int c0, c1, c2, c3, c4, c5, c6, c7, t0;
+    for(int i = 0; i < N; i++){
+        for(int j = 0; j < N; j++){
+            C[i][j] = 0;
+        }
+    }
+    
+    for(int i = 0; i < N; i += 8){
+        for(int j = 0; j < M; j += 8){
+            for(int k = 0; k < N; k += 8){
+
+                for(int p = i; p < i + 8; p++){
+                    c0 = C[p][k];
+                    c1 = C[p][k + 1];
+                    c2 = C[p][k + 2];
+                    c3 = C[p][k + 3];
+                    c4 = C[p][k + 4];
+                    c5 = C[p][k + 5];
+                    c6 = C[p][k + 6];
+                    c7 = C[p][k + 7];
+
+                    for(int q = j; q < j + 8; q++){
+                        t0 = A[p][q];
+                        c0 += t0 * B[q][k];
+                        c1 += t0 * B[q][k + 1];
+                        c2 += t0 * B[q][k + 2];
+                        c3 += t0 * B[q][k + 3];
+                        c4 += t0 * B[q][k + 4];
+                        c5 += t0 * B[q][k + 5];
+                        c6 += t0 * B[q][k + 6];
+                        c7 += t0 * B[q][k + 7];
+                    }
+                    C[p][k] = c0;
+                    C[p][k + 1] = c1;
+                    C[p][k + 2] = c2;
+                    C[p][k + 3] = c3;
+                    C[p][k + 4] = c4;
+                    C[p][k + 5] = c5;
+                    C[p][k + 6] = c6;
+                    C[p][k + 7] = c7;
+                }
+            }
+        }
+    }
 }
 
 /*
