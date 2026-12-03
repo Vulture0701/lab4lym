@@ -23,74 +23,69 @@ char transpose_submit_desc[] = "Transpose submission";
 void transpose_submit(int M, int N, int A[N][M], int B[M][N])
 {
     int a0, a1, a2, a3, a4, a5, a6, a7;
-    //int t0, t1, t2, t3;
+    
 
     if(M == 64 && N == 64){
-        for (int i = 0; i < 64; i += 8)
-        {
-            for (int j = 0; j < 64; j += 8)
-            {
+        for (int i = 0; i < 64; i += 8){
+            for (int j = 0; j < 64; j += 8){
    
-                for (int k = i; k < i + 4; ++k)
-                  {
+                for (int k = i; k < i + 4; ++k){
       
-                a0 = A[k][j];
-      a1 = A[k][j + 1];
-      a2 = A[k][j + 2];
-      a3 = A[k][j + 3];
-      a4 = A[k][j + 4];
-      a5 = A[k][j + 5];
-      a6 = A[k][j + 6];
-      a7 = A[k][j + 7];
-      // A 左上角转置矩阵存入 B 左上角
-      B[j][k] = a0;
-      B[j + 1][k] = a1;
-      B[j + 2][k] = a2;
-      B[j + 3][k] = a3;
-      // A 右上角转置矩阵存入 B 右上角
-      B[j][k + 4] = a4;
-      B[j + 1][k + 4] = a5;
-      B[j + 2][k + 4] = a6;
-      B[j + 3][k + 4] = a7;
-    }
-    // 取出 A 左下角的一列和 B 右上角的一行
-    // A 左下角的一列存入 B 右上角的一行
-    // B 右上角的一行存入 B 左下角的一行
-    for (int k = 0; k < 4; ++k)
-    {
-      // 取出 B 右上角的一行
-      a0 = B[j + k][i + 4];
-      a1 = B[j + k][i + 5];
-      a2 = B[j + k][i + 6];
-      a3 = B[j + k][i + 7];
-      // 取出 A 左下角的一列
-      a4 = A[i + 4][j + k];
-      a5 = A[i + 5][j + k];
-      a6 = A[i + 6][j + k];
-      a7 = A[i + 7][j + k];
-      // A 左下角的一列存入 B 右上角的一行
-      B[j + k][i + 4] = a4;
-      B[j + k][i + 5] = a5;
-      B[j + k][i + 6] = a6;
-      B[j + k][i + 7] = a7;
-      // B 右上角的一行存入 B 左下角的一行
-      B[j + k + 4][i] = a0;
-      B[j + k + 4][i + 1] = a1;
-      B[j + k + 4][i + 2] = a2;
-      B[j + k + 4][i + 3] = a3;
-    }
-    // A 右下角转置矩阵存入 B 右下角
-    for (int k = i + 4; k < i + 8; ++k)
-    {
-      a4 = A[k][j + 4];
-      a5 = A[k][j + 5];
-      a6 = A[k][j + 6];
-      a7 = A[k][j + 7];
-      // A 右下角转置矩阵存入 B 右下角
-      B[j + 4][k] = a4;
-      B[j + 5][k] = a5;
-      B[j + 6][k] = a6;
-      B[j + 7][k] = a7;
+                    a0 = A[k][j];
+                    a1 = A[k][j + 1];
+                    a2 = A[k][j + 2];
+                    a3 = A[k][j + 3];
+                    a4 = A[k][j + 4];
+                    a5 = A[k][j + 5];
+                    a6 = A[k][j + 6];
+                    a7 = A[k][j + 7];
+      
+                    B[j][k] = a0;
+                    B[j + 1][k] = a1;
+                    B[j + 2][k] = a2;
+                    B[j + 3][k] = a3;
+     
+                    B[j][k + 4] = a4;
+                    B[j + 1][k + 4] = a5;
+                    B[j + 2][k + 4] = a6;
+                    B[j + 3][k + 4] = a7;
+                    
+                }
+  
+
+                for (int k = 0; k < 4; ++k){
+      
+                    a0 = B[j + k][i + 4];
+                    a1 = B[j + k][i + 5];
+                    a2 = B[j + k][i + 6];
+                    a3 = B[j + k][i + 7];
+      
+                    a4 = A[i + 4][j + k];
+                    a5 = A[i + 5][j + k];
+                    a6 = A[i + 6][j + k];
+                    a7 = A[i + 7][j + k];
+      
+                    B[j + k][i + 4] = a4;
+                    B[j + k][i + 5] = a5;
+                    B[j + k][i + 6] = a6;
+                    B[j + k][i + 7] = a7;
+      
+                    B[j + k + 4][i] = a0;
+                    B[j + k + 4][i + 1] = a1;
+                    B[j + k + 4][i + 2] = a2;
+                    B[j + k + 4][i + 3] = a3;
+                }
+    
+                for (int k = i + 4; k < i + 8; ++k){
+                    a4 = A[k][j + 4];
+                    a5 = A[k][j + 5];
+                    a6 = A[k][j + 6];
+                    a7 = A[k][j + 7];
+      
+                    B[j + 4][k] = a4;
+                    B[j + 5][k] = a5;
+                    B[j + 6][k] = a6;
+                    B[j + 7][k] = a7;
     }
   }
 }
