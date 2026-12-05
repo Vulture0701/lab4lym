@@ -72,16 +72,16 @@ static void access_cache(uint64_t addr)
         set = (int)((addr >> b) & ((((uint64_t)1) << s) - 1));
     }
 
-    /* 取 tag。s + b == 64 时 tag 为空，不能 shift 64 位。 */
+    //取 tag, s + b == 64 时 tag 为空
     if (s + b == 64) {
         tag = 0;
     } else {
         tag = addr >> (s + b);
     }
 
+    //找组，依次读行
     line_t *group = &cache[(size_t)set * E];
 
-    
     for (i = 0; i < E; i++) {
         if (group[i].valid) {
             if ((uint64_t)group[i].tag == tag) {
