@@ -86,11 +86,11 @@ void transpose_submit(int M, int N, int A[N][M], int B[M][N])
                     B[j + 5][k] = a5;
                     B[j + 6][k] = a6;
                     B[j + 7][k] = a7;
-    }
-  }
-}
+                }
+            }
+        }
         
-    }else {
+    }else if(M == 32 && N == 32){
         for(int i = 0; i < N; i += 8){
             for(int j = 0; j < M; j += 8){
                 for(int k = i; k < i + 8 && k < N; k++){
@@ -112,10 +112,119 @@ void transpose_submit(int M, int N, int A[N][M], int B[M][N])
                     B[j + 6][k] = a6;
                     B[j + 7][k] = a7;
                 }
+            }            
+        }
+    }else{
+        for (int i = 0; i < N; i += 16) {
+            for (int j = 0; j < M; j += 16) {
+                //上半 8×16
+                for (int k = 0; k < 8 && i + k < N; ++k) {
+                 //左8 
+                    if (j + 8 <= M) {
+                        a0 = A[i+k][j]; 
+                        a1 = A[i+k][j+1];
+                        a2 = A[i+k][j+2]; 
+                        a3 = A[i+k][j+3];
+                        a4 = A[i+k][j+4];
+                        a5 = A[i+k][j+5];
+                        a6 = A[i+k][j+6]; 
+                        a7 = A[i+k][j+7];
+
+                        B[j][i+k] = a0; 
+                        B[j+1][i+k] = a1;
+                        B[j+2][i+k] = a2; 
+                        B[j+3][i+k] = a3;
+                        B[j+4][i+k] = a4; 
+                        B[j+5][i+k] = a5;
+                        B[j+6][i+k] = a6; 
+                        B[j+7][i+k] = a7;
+                    } else {
+                        for (int l = j; l < M && l < j + 8; ++l)
+                            B[l][i+k] = A[i+k][l];
+                    }
+
+                 // 右8
+                    if (j + 16 <= M) {
+                        a0 = A[i+k][j+8];  
+                        a1 = A[i+k][j+9];
+                        a2 = A[i+k][j+10]; 
+                        a3 = A[i+k][j+11];
+                        a4 = A[i+k][j+12]; 
+                        a5 = A[i+k][j+13];
+                        a6 = A[i+k][j+14]; 
+                        a7 = A[i+k][j+15];
+
+                        B[j+8][i+k]  = a0; 
+                        B[j+9][i+k]  = a1;
+                        B[j+10][i+k] = a2; 
+                        B[j+11][i+k] = a3;
+                        B[j+12][i+k] = a4; 
+                        B[j+13][i+k] = a5;
+                        B[j+14][i+k] = a6; 
+                        B[j+15][i+k] = a7;
+                    } else if (j + 8 < M) {
+                        for (int l = j + 8; l < M && l < j + 16; ++l)
+                            B[l][i+k] = A[i+k][l];
+                    }
+                }
+            
+
+                //下半 8×16
+                for (int k = 0; k < 8 && i + 8 + k < N; ++k) {
+                    //左8
+                    if (j + 8 <= M) {
+                        a0 = A[i+8+k][j]; 
+                        a1 = A[i+8+k][j+1];
+                        a2 = A[i+8+k][j+2]; 
+                        a3 = A[i+8+k][j+3];
+                        a4 = A[i+8+k][j+4]; 
+                        a5 = A[i+8+k][j+5];
+                        a6 = A[i+8+k][j+6]; 
+                        a7 = A[i+8+k][j+7];
+
+                        B[j][i+8+k] = a0; 
+                        B[j+1][i+8+k] = a1;
+                        B[j+2][i+8+k] = a2; 
+                        B[j+3][i+8+k] = a3;
+                        B[j+4][i+8+k] = a4; 
+                        B[j+5][i+8+k] = a5;
+                        B[j+6][i+8+k] = a6; 
+                        B[j+7][i+8+k] = a7;
+                    } else {
+                        for (int l = j; l < M && l < j + 8; ++l)
+                            B[l][i+8+k] = A[i+8+k][l];
+                    }
+
+                    //右8
+                    if (j + 16 <= M) {
+                        a0 = A[i+8+k][j+8];  
+                        a1 = A[i+8+k][j+9];
+                        a2 = A[i+8+k][j+10]; 
+                        a3 = A[i+8+k][j+11];
+                        a4 = A[i+8+k][j+12];
+                        a5 = A[i+8+k][j+13];
+                        a6 = A[i+8+k][j+14]; 
+                        a7 = A[i+8+k][j+15];
+
+                        B[j+8][i+8+k]  = a0; 
+                        B[j+9][i+8+k]  = a1;
+                        B[j+10][i+8+k] = a2; 
+                        B[j+11][i+8+k] = a3;
+                        B[j+12][i+8+k] = a4; 
+                        B[j+13][i+8+k] = a5;
+                        B[j+14][i+8+k] = a6; 
+                        B[j+15][i+8+k] = a7;
+                    } else if (j + 8 < M) {
+                        for (int l = j + 8; l < M && l < j + 16; ++l)
+                            B[l][i+8+k] = A[i+8+k][l];
+                    }
+                }
+            }
         }
     }
+    
 }
-}
+
 
 /*
  * You can define additional transpose functions below. We've defined
